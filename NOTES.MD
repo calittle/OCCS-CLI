@@ -1,5 +1,18 @@
 # Notes
 
+## 1.4.4 - 2026-11-30
+
+- Resolve missing document-association relationship IDs from the current target
+  package before publish dry runs and uploads. Older bundles could otherwise
+  submit an existing association as a replacement and fail with SFD0374 after
+  migration. Preserve the copied document order, Always Trigger settings and
+  intended membership; stop before uploading if identity verification fails
+  or the target contains ambiguous duplicate associations.
+- Add `preflight --session` and `--json` so configuration checks inspect the
+  selected environment and return a machine-readable report without progress
+  messages. Report server failures with a nonzero exit status instead of a
+  misleading successful scan.
+
 ## 1.4.3 - 2026-11-24
 
 - Keep the explicitly selected session for package list, get and save commands.
