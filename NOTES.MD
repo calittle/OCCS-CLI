@@ -1,26 +1,32 @@
 # Notes
 
-## Unreleased
+## 1.5.0 - 2026-12-03
 
-- Add `field-usage --latest-version` to inspect the newest cached version of each
-  resource and exclude historical master relationships from impact tracing.
-  Report the selected scope; choose versions by numeric identifier ordering,
-  independently of Active status and effective date.
+Changes since the published v1.4.4 release (`65c8206`).
 
-- Recognize HTML-encoded Comms tags in field usage scans and parse conditional
-  rich text containing nested `$Data` expressions. Recover field references and
-  content dependencies that were previously missed, and avoid false unparsed
-  condition warnings for that syntax. Preserve warnings for malformed payloads.
-
-- Add `field-usage <field> --cache <dir>` with Markdown/JSON reports of declarations,
-  mappings, output references, conditions and iteration usage across cached ATs,
-  documents, layouts and contents. Trace potential parent impact through nested
-  content references, including unattached content, and expose version/source
-  evidence and missing-cache warnings. Reports cover all cached versions rather
-  than effective-date or runtime reachability.
-- Add `field-usage --refresh --session <name>` to stage a fresh snapshot of those
-  four resource categories using the selected environment. Preserve the previous
-  cache on incomplete or failed downloads and record refresh time/source.
+- Add `field-usage <field> --cache <dir>` with Markdown and JSON reports of
+  declarations, mappings, output references, conditions and iteration usage
+  across cached Assembly Templates, documents, layouts and contents. Include
+  unattached content, source/version evidence, potential parent-resource impact
+  through nested content dependencies, and missing-cache warnings.
+- Add `--latest-version` to restrict both matches and dependency tracing to the
+  highest cached version identifier per resource. Exclude historical master
+  relationships, order versions numerically (1.10 follows 1.9), and state the
+  selected scope. This is a static assessment, independent of effective date
+  and Active status; omit the option to include historical versions.
+- Add `field-usage --refresh --session <name>` to download packages/ATs,
+  documents, layouts and contents from the selected environment before scanning.
+  Stage the snapshot and preserve the previous cache on incomplete downloads or
+  publication failure; retain unrelated resource folders and record source/time.
+- Recognize HTML-encoded Comms tags, nested raw or JSON-escaped `$Data` tokens,
+  rich-text transform attributes, smart quote delimiters and nonbreaking syntax
+  whitespace. Recover field references and conditional content dependencies
+  without false parse warnings for these forms; retain warnings for malformed
+  conditional payloads.
+- Fix XML conversion credential selection: explicit options take precedence,
+  followed by the selected saved session, then environment defaults. Unrelated
+  or invalid encrypted environment credentials no longer override a usable
+  saved session or prevent conversion with that session.
 
 ## 1.4.4 - 2026-11-30
 
