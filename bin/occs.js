@@ -13,6 +13,7 @@ import { getChartCommand, listChartsCommand } from '../lib/charts.js';
 import { fontCreateCommand, getFontCommand, listFontsCommand } from '../lib/fonts.js';
 import { packageGetCommand, packageListCommand, packageSaveCommand } from '../lib/packageMaintenance.js';
 import { catalogCommand } from '../lib/catalog.js';
+import { fieldUsageCommand } from '../lib/fieldUsage.js';
 import { crossrefCommand } from '../lib/crossRef.js';
 import { graphCommand } from '../lib/graph.js';
 import { mockupCommand } from '../lib/mockup.js';
@@ -433,6 +434,17 @@ program
   .description('Generate flat catalog of all CCS components')
   .option('-o, --output <dir>', 'Path to output folder', './output')  
   .action(catalogCommand);
+
+program
+  .command('field-usage <field>')
+  .description('Find potential field usage and affected resources in a Comms resource cache')
+  .requiredOption('--cache <dir>', 'Comms resource cache folder')
+  .option('--latest-version', 'Inspect only the highest cached version identifier of each resource')
+  .option('--refresh', 'Refresh packages/ATs, documents, layouts and contents before scanning')
+  .option('--session <name>', 'Saved session alias or key for refresh')
+  .option('--json', 'Return a JSON report with Markdown')
+  .option('-o, --output <file>', 'Save Markdown or JSON report')
+  .action(fieldUsageCommand);
 
 program
   .command('report-xref')

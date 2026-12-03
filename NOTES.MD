@@ -1,5 +1,27 @@
 # Notes
 
+## Unreleased
+
+- Add `field-usage --latest-version` to inspect the newest cached version of each
+  resource and exclude historical master relationships from impact tracing.
+  Report the selected scope; choose versions by numeric identifier ordering,
+  independently of Active status and effective date.
+
+- Recognize HTML-encoded Comms tags in field usage scans and parse conditional
+  rich text containing nested `$Data` expressions. Recover field references and
+  content dependencies that were previously missed, and avoid false unparsed
+  condition warnings for that syntax. Preserve warnings for malformed payloads.
+
+- Add `field-usage <field> --cache <dir>` with Markdown/JSON reports of declarations,
+  mappings, output references, conditions and iteration usage across cached ATs,
+  documents, layouts and contents. Trace potential parent impact through nested
+  content references, including unattached content, and expose version/source
+  evidence and missing-cache warnings. Reports cover all cached versions rather
+  than effective-date or runtime reachability.
+- Add `field-usage --refresh --session <name>` to stage a fresh snapshot of those
+  four resource categories using the selected environment. Preserve the previous
+  cache on incomplete or failed downloads and record refresh time/source.
+
 ## 1.4.4 - 2026-11-30
 
 - Resolve missing document-association relationship IDs from the current target

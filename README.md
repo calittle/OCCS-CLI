@@ -793,6 +793,47 @@ Generates flat catalogs of all CCS components for quick overview. Separate CSV f
 
 `occs-cli report-catalog`
 
+#### field-usage
+
+Find potential field usage across **all cached versions** of packages/Assembly
+Templates, documents, layouts and contents, including unattached content.
+
+```bash
+occs field-usage Account --cache /path/to/comms-cache --latest-version
+occs field-usage Account --cache /path/to/comms-cache --refresh --session my-environment
+occs field-usage Account --cache /path/to/comms-cache --json -o account-usage.json
+```
+
+`--latest-version` selects the highest cached version identifier for each resource
+(using numeric ordering, so 1.10 follows 1.9). It filters ATs, documents, content
+blobs, and master-version metadata before matching fields or tracing dependencies.
+Unversioned layouts remain included. This is independent of Active status and
+effective date. Omit the flag to inspect all cached versions. Reports state the
+selected scope and include `versionSelection` and `selectedVersions` in JSON.
+
+`--refresh` stages new packages/ATs, documents, layouts and contents before
+replacing those four cache folders. Incomplete/failed downloads leave the prior
+snapshot intact; unrelated resource folders are retained. Refresh uses the
+explicit saved session when supplied, otherwise the current CLI session, and
+records the source environment and refresh time. No Comms resources are changed.
+Without `--refresh`, the report is entirely offline.
+
+Results separate field declarations/mappings from output, condition and iteration
+references. Each match includes owner, cached version, source file, JSON location
+or blob offset, and evidence. Parent relationships are traversed through nested
+content/layout/document/package dependencies with cycle protection. `--json`
+returns `schemaVersion: occs-field-usage/v1`, `matches`, `affectedResources`,
+`relationships`, `coverage`, `warnings`, `limitations`, and `markdown`.
+`-o` saves Markdown, or JSON when paired with `--json`.
+
+This is a conservative static assessment, not an effective-date or runtime
+simulation. Expression candidates match field names or paths declared by the
+field in cached ATs. Relationships combine cached versions, so review source
+versions before acting. Missing folders, unreadable records, missing blobs and
+unverified cache freshness produce warnings. Dynamic references and unsupported
+content syntax may require manual inspection; zero matches does not prove a
+field is unused. Unsaved ATool changes are outside this cache report.
+
 #### report-xref
 
 Generate a cross-reference CSV of relationships across documents, layouts, contents, styles, fonts, and fields. The file is output in the "crossref" subdirectory of the output directory.
