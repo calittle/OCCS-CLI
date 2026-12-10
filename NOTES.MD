@@ -1,5 +1,10 @@
 # Notes
 
+## 1.5.1 - 2026-12-10
+
+- When `--extract` matches multiple XML records, use the first match in file
+  order and warn with the match count. A missing match still produces an error.
+
 ## 1.5.0 - 2026-12-03
 
 Changes since the published v1.4.4 release (`65c8206`).
