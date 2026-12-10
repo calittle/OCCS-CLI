@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -86,8 +86,8 @@ for (const recordTag of ['CM-StatementPrintRecord', 'C1-BillPrintRecord', 'state
     const xmlPath = path.join(directory, 'batch.xml');
     const jsonPath = path.join(directory, 'selected.json');
     const rootName = recordTag.includes('Statement') || recordTag === 'statementPrint' ? 'statementPrint' : 'billPrint';
-    const record = (id) => {
-      const contents = `<billId>${id}</billId><accountId>account-${id}</accountId>`;
+    const record = (id, accountId = `account-${id}`) => {
+      const contents = `<billId>${id}</billId><accountId>${accountId}</accountId>`;
       return recordTag === rootName
         ? `<${recordTag}>${contents}</${recordTag}>`
         : `<${recordTag}><${rootName}>${contents}</${rootName}></${recordTag}>`;
@@ -96,30 +96,31 @@ for (const recordTag of ['CM-StatementPrintRecord', 'C1-BillPrintRecord', 'state
     const declaration = recordTag === rootName ? fields
       : `<xs:complexType><xs:sequence><xs:element name="${rootName}">${fields}</xs:element></xs:sequence></xs:complexType>`;
     fs.writeFileSync(schemaPath, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="${recordTag}">${declaration}</xs:element></xs:schema>`);
-    const run = (id) => execFileSync(process.execPath, [
+    const run = (id) => spawnSync(process.execPath, [
       'bin/occs.js', 'convertxml', '-i', xmlPath, '-o', jsonPath,
       '--extract', `billId=${id}`, '--xsd', schemaPath,
-    ], { cwd: path.resolve(import.meta.dirname, '..'), stdio: 'pipe' });
+    ], { cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8' });
 
     fs.writeFileSync(xmlPath, `<root>${record('001')}${record('002')}${record('003')}</root>`);
-    run('002');
+    const singleMatch = run('002');
+    assert.equal(singleMatch.status, 0, singleMatch.stderr);
     assert.deepEqual(JSON.parse(fs.readFileSync(jsonPath, 'utf8')), {
       [rootName]: { billId: '002', accountId: 'account-002' },
     });
     assert.deepEqual(fs.readdirSync(directory).filter((name) => name.endsWith('.json')), ['selected.json']);
 
     fs.unlinkSync(jsonPath);
-    assert.throws(() => run('missing'), (error) => {
-      assert.match(String(error.stderr), /No XML record matched/);
-      return true;
-    });
+    const noMatch = run('missing');
+    assert.equal(noMatch.status, 1);
+    assert.match(noMatch.stderr, /No XML record matched/);
     assert.equal(fs.existsSync(jsonPath), false);
 
-    fs.writeFileSync(xmlPath, `<root>${record('002')}${record('002')}</root>`);
-    assert.throws(() => run('002'), (error) => {
-      assert.match(String(error.stderr), /Multiple XML records matched/);
-      return true;
+    fs.writeFileSync(xmlPath, `<root>${record('001')}${record('002', 'first')}${record('002', 'second')}</root>`);
+    const multipleMatches = run('002');
+    assert.equal(multipleMatches.status, 0, multipleMatches.stderr);
+    assert.match(multipleMatches.stderr, /Multiple XML records matched `billId==002` \(2 found\)\. Using the first match\./);
+    assert.deepEqual(JSON.parse(fs.readFileSync(jsonPath, 'utf8')), {
+      [rootName]: { billId: '002', accountId: 'first' },
     });
-    assert.equal(fs.existsSync(jsonPath), false);
   });
 }
