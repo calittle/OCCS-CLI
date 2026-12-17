@@ -1,5 +1,10 @@
 # Notes
 
+## 1.5.2 - 2026-12-17
+
+- Keep Cond chip navigation inside the model inspector's content preview.
+- Number Cond chips to match their conditional detail headings.
+
 ## 1.5.1 - 2026-12-10
 
 - When `--extract` matches multiple XML records, use the first match in file
