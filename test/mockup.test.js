@@ -159,27 +159,30 @@ test('Content-details back links return through their actual parent objects', as
   assert.equal(document.querySelector('#content-preview-title')?.textContent, 'parent content');
   assert.match(document.querySelector('#content-preview-frame')?.srcdoc || '', /<p>Preview sample \$&<\/p>/);
   const previewDocument = new JSDOM(document.querySelector('#content-preview-frame').srcdoc).window.document;
-  assert.deepEqual([...previewDocument.querySelectorAll('table td')].map(cell => cell.textContent), ['parent field', 'Cond', 'CondCond', 'Cond']);
+  assert.deepEqual([...previewDocument.querySelectorAll('table td')].map(cell => cell.textContent), ['parent field', 'Cond 1', 'Cond 6Cond 7', 'Cond 8']);
   assert.match(previewDocument.querySelector('.preview-token')?.getAttribute('title') || '', /Field: parent field · Type: Decimal · Format: #,##0\.00/);
   const dateChip = previewDocument.querySelector('strong .preview-token');
   assert.equal(dateChip?.textContent, 'DC14');
   assert.equal(dateChip?.getAttribute('title'), 'Field: DC14 · Type: Date · Format: dd-MM-yy');
   assert.doesNotMatch(previewDocument.body.textContent, /\$Data\s*\{|<comms-data>/);
   assert.ok(document.querySelector('#content-detail [data-canonical="field"][data-value="DC14"]'));
-  const conditionalChip = previewDocument.querySelector('.preview-conditional');
-  assert.equal(conditionalChip?.getAttribute('title'), 'Condition: showAmount');
-  assert.equal(conditionalChip?.getAttribute('href'), '#preview-condition-1');
-  assert.equal(conditionalChip?.getAttribute('aria-label'), 'Show conditional details');
+  const conditionalChips = [...previewDocument.querySelectorAll('.preview-conditional')];
+  assert.equal(conditionalChips[0]?.title, 'Condition: showAmount');
+  assert.equal(conditionalChips.length, 11);
+  for (const [index, chip] of conditionalChips.entries()) {
+    const number = index + 1;
+    const id = `preview-condition-${number}`;
+    assert.equal(chip.textContent, `Cond ${number}`);
+    assert.equal(chip.getAttribute('href'), `about:srcdoc#${id}`);
+    assert.equal(previewDocument.querySelector(`#${id} h4`)?.textContent, chip.textContent);
+  }
   assert.equal(previewDocument.querySelector('#preview-condition-1')?.textContent, 'Cond 1Condition: showAmountText: Total');
-  assert.equal(previewDocument.querySelectorAll('.preview-conditional').length, 11);
   assert.equal(previewDocument.querySelector('#preview-condition-9')?.textContent, 'Cond 9Condition: literal &lt; &gt; &quot; &nbsp;Text: 😀 &#1114112; &lt;');
   assert.equal(previewDocument.querySelector('#preview-condition-10')?.textContent, 'Cond 10Condition: safeText: nested markup');
   assert.equal(previewDocument.querySelector('#preview-condition-11')?.textContent, 'Cond 11Condition: amount < 10 && amount > 0Text: Range');
-  assert.equal(previewDocument.querySelectorAll('.preview-conditional')[1]?.getAttribute('href'), '#preview-condition-2');
   assert.equal(previewDocument.querySelector('#preview-condition-2')?.textContent, 'Cond 2Condition: use childContent: child content');
-  assert.equal(previewDocument.querySelectorAll('.preview-conditional')[2]?.getAttribute('title'), 'Select to view conditional details');
+  assert.equal(conditionalChips[2]?.title, 'Select to view conditional details');
   assert.equal(previewDocument.querySelector('#preview-condition-3')?.textContent, 'Cond 3Text: ConditionalContent');
-  assert.equal(previewDocument.querySelectorAll('.preview-conditional')[3]?.getAttribute('href'), '#preview-condition-4');
   assert.match(previewDocument.querySelector('#preview-condition-4')?.textContent || '', /Condition: isEnglishBill empty false && '\[parent field\]' != ''/);
   assert.match(previewDocument.querySelector('#preview-condition-4')?.textContent || '', /Text: \[parent field\]/);
   assert.equal(previewDocument.querySelector('#preview-condition-5')?.textContent, 'Cond 5Condition: GRIDPAGENUMBER ==1 && parent field empty falseText: [parent field · Type: Text · Format: plain] remainder');
@@ -188,7 +191,7 @@ test('Content-details back links return through their actual parent objects', as
   assert.equal(previewDocument.querySelector('#preview-condition-8')?.textContent, 'Cond 8Condition: isEnglishBill empty false && accountBalances_totAmt <= 0.0Text: No Payment Required');
   assert.doesNotMatch(previewDocument.querySelector('.preview-conditions')?.textContent || '', /<\/?(?:span|comms-cond)|\$Cond\{/);
   assert.doesNotMatch(previewDocument.body.textContent, /No condition or content was recorded/);
-  assert.match(previewDocument.querySelector('style')?.textContent || '', /\.preview-condition-detail\.selected\{display:block/);
+  assert.match(previewDocument.querySelector('style')?.textContent || '', /\.preview-condition-detail:target\{display:block/);
   assert.equal(previewDocument.body.lastElementChild?.className, 'preview-conditions');
   assert.equal(previewDocument.body.firstElementChild?.className, 'preview-markup');
   assert.ok(previewDocument.querySelector('.preview-markup table'));
