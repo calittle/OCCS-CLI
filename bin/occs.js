@@ -226,7 +226,8 @@ program
 
 program
   .command('list-configs')
-  .description('Generate list of open configuration IDs')
+  .description('Generate list of configuration IDs (open by default)')
+  .option('--include-closed', 'Include closed configuration IDs')
   .option('-o, --output <dir>', 'Path to output folder')
   .option('--session <name>', 'Saved session alias or key to use')
   .option('--customer <customer>', 'Customer short name for saved-session lookup')
@@ -242,7 +243,8 @@ program
   .description('Scan open ConfigIDs for in-flight records')
   .option('--session <name>', 'Saved session alias or key to inspect')
   .option('--json', 'Write the complete preflight report as JSON to stdout')
-  .option('-c, --config-id <id>', 'Only scan a single ConfigID from the open configuration list')
+  .option('-c, --config-id <id>', 'Only scan a single ConfigID')
+  .option('--include-closed', 'Look up the exact --config-id directly, allowing closed configurations')
   .option('--list-attached', 'List attached package/document/content items for each scanned ConfigID')
   .option('--show-blockers', 'Show package->document blocker chains, including owner config details when available')
   .option('--deep', 'List all registry changes, attached items, dependencies, and standalone Font/Style changes')

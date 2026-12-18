@@ -405,6 +405,11 @@ To scan only one ConfigID:
 
 `occs-cli preflight --config-id <CONFIG_ID>`
 
+To find closed ConfigIDs, run `occs-cli list-configs --session np --include-closed --json`.
+Use the exact ID from that list to inspect a closed configuration:
+
+`occs-cli preflight --session np --config-id <CONFIG_ID> --include-closed --deep --json`
+
 To inspect direct items plus the package-to-document dependencies that can
 block a document change across ConfigIDs:
 
