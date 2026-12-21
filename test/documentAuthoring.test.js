@@ -136,6 +136,7 @@ test('document style CLI saves ordered additions, removals, and replacements und
             CommunicationStyleConfigUuid: uuid, CommunicationStyleConfigInfo:{ShortName:uuid},
           }})), HasMore:false};
         } else if (request.url.endsWith('/CommunicationDocumentMasterConfig/${docId}')) {
+          assert.equal(request.params.limit, 40);
           data = {...master, CommunicationDocumentMasterVersions:[${JSON.stringify(version)}]};
         } else {
           assert.ok(request.url.endsWith('/CommunicationDocumentVersionMasterConfig/version-2'));
