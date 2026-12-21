@@ -132,9 +132,12 @@ test('document style CLI saves ordered additions, removals, and replacements und
           assert.match(decodeURIComponent(request.params.whr), /"Open"/);
           data = {Items:[{ConfigurationId:'42', ConfigurationInfo:{ShortName:'Change'}}], HasMore:false};
         } else if (request.url.endsWith('/CommunicationStyleConfigRec')) {
+          assert.notEqual(${JSON.stringify(args)}[3], 'set-styles');
           data = {Items:['D', 'E'].map(uuid => ({CommunicationStyleConfigRec:{
             CommunicationStyleConfigUuid: uuid, CommunicationStyleConfigInfo:{ShortName:uuid},
           }})), HasMore:false};
+        } else if (['D', 'E'].some(id => request.url.endsWith('/CommunicationStyleConfigRec/' + id))) {
+          data = {CommunicationStyleConfigRec:{CommunicationStyleConfigUuid:request.url.at(-1)}};
         } else if (request.url.endsWith('/CommunicationDocumentMasterConfig/${docId}')) {
           assert.equal(request.params.limit, 40);
           data = {...master, CommunicationDocumentMasterVersions:[${JSON.stringify(version)}]};

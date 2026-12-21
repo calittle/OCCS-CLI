@@ -9,6 +9,7 @@ import { getPackageCommand, listPackagesCommand } from '../lib/packages.js';
 import { getLayoutCommand, listLayoutsCommand } from '../lib/layouts.js';
 import { contentCreateCommand, contentDuplicateCommand, contentInspectCommand, contentListCommand, contentReadCommand, contentSaveCommand, contentStylesCommand, contentVersionCommand, getContentCommand, listContentsCommand } from '../lib/contents.js';
 import { getStyleCommand, listStylesCommand } from '../lib/styles.js';
+import { listResourceStyleCatalog, listResourceStyles, saveResourceStyles } from '../lib/resourceStyles.js';
 import { getChartCommand, listChartsCommand } from '../lib/charts.js';
 import { fontCreateCommand, getFontCommand, listFontsCommand } from '../lib/fonts.js';
 import { packageGetCommand, packageListCommand, packageSaveCommand } from '../lib/packageMaintenance.js';
@@ -656,6 +657,39 @@ documentsCommand
   .option('--json', 'Write machine-readable JSON to stdout')
   .option('-v, --verbose', 'Verbose logging')
   .action(documentCatalogCommand);
+
+const resourceStyles = program
+  .command('resource-styles')
+  .description('Maintain styles attached to layouts and content versions')
+  .option('--session <name>', 'Saved session alias or key to use');
+
+resourceStyles
+  .command('catalog')
+  .description('List the available styles')
+  .option('--layout <layout>', 'Include style class names from this layout')
+  .option('--document <document>', 'Include style class names from this document')
+  .option('--effective-date <date>', 'Effective date for document class suggestions (YYYY-MM-DD)')
+  .option('--json', 'Write machine-readable JSON to stdout')
+  .action(listResourceStyleCatalog);
+
+resourceStyles
+  .command('list <kind> <resource> [version]')
+  .description('List layout styles, content versions, or content version styles')
+  .option('--catalog', 'Include the available styles in JSON output')
+  .option('--layout <layout>', 'Include style class names from this layout when listing content')
+  .option('--document <document>', 'Include style class names from this document')
+  .option('--effective-date <date>', 'Effective date for document class suggestions (YYYY-MM-DD)')
+  .option('--json', 'Write machine-readable JSON to stdout')
+  .action(listResourceStyles);
+
+resourceStyles
+  .command('save <kind> <resource> [version]')
+  .description('Save the ordered styles for a layout or content version')
+  .requiredOption('--config-id <nameOrId>', 'Open OCCS ConfigId name, short name, or internal ID')
+  .requiredOption('--file <path>', 'Exported resource styles JSON with its styles array edited')
+  .option('--dry-run', 'Validate the proposed styles without writing')
+  .option('--json', 'Write machine-readable JSON to stdout')
+  .action(saveResourceStyles);
 
 const documentCommand = program
   .command('document')
