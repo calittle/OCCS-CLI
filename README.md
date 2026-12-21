@@ -1142,3 +1142,22 @@ These values bypass discovery, and are copied into CommunicationInfo along with
 JSON-encoded CommunicationData. For User Defined, all three values are required.
 Do not combine explicit routing with `--email-config-uuid`; the latter retains its
 existing relationship-discovery behavior. ATool uses the explicit route options.
+
+
+### Edit the styles of an existing document version
+
+Use `occs document styles DOCUMENT` to list versions. Export the selected
+version and its available style UUIDs, then edit the `styles` array in place.
+
+```sh
+occs document styles DOCUMENT VERSION --catalog --json > document-styles.json
+occs document set-styles DOCUMENT VERSION --config-id CONFIG --file document-styles.json --dry-run
+occs document set-styles DOCUMENT VERSION --config-id CONFIG --file document-styles.json
+```
+
+Append a row with `styleUuid` and an optional `className` to add a style.
+Delete a row to remove its association, or use an empty array to remove all
+associations. Change a row's `styleUuid` to replace it. Move rows in the array
+to change their order. Keep the exported `versionUuid` and `revision` so the CLI
+can detect edits made in Comms after the export. Use the same session for the
+export and save, and choose an open ConfigId in that environment.

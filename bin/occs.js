@@ -4,7 +4,7 @@ import { spawn, spawnSync } from 'child_process';
 import { createRequire } from 'node:module';
 import loginCommand from '../lib/auth.js';
 import { documentCatalogCommand, getDocumentCommand, listDocumentsCommand } from '../lib/documents.js';
-import { documentCreateCommand, documentDeleteCommand, documentDuplicateCommand } from '../lib/documentAuthoring.js';
+import { documentCreateCommand, documentDeleteCommand, documentDuplicateCommand, documentStylesCommand, documentSetStylesCommand } from '../lib/documentAuthoring.js';
 import { getPackageCommand, listPackagesCommand } from '../lib/packages.js';
 import { getLayoutCommand, listLayoutsCommand } from '../lib/layouts.js';
 import { contentCreateCommand, contentDuplicateCommand, contentInspectCommand, contentListCommand, contentReadCommand, contentSaveCommand, contentStylesCommand, contentVersionCommand, getContentCommand, listContentsCommand } from '../lib/contents.js';
@@ -659,12 +659,28 @@ documentsCommand
 
 const documentCommand = program
   .command('document')
-  .description('Create, duplicate, and delete standalone communication documents')
+  .description('Maintain communication documents and version style associations')
   .option('--session <name>', 'Saved session alias or key to use')
   .option('--customer <customer>', 'Customer short name for saved-session lookup')
   .option('--region <region>', 'Oracle region for saved-session lookup')
   .option('--environment <environment>', 'Oracle environment for saved-session lookup (alias for region)')
   .option('--tenancy <tenancy>', 'Tenancy path for saved-session lookup');
+
+documentCommand
+  .command('styles <document> [version]')
+  .description('List document versions or show a version’s ordered style associations')
+  .option('--catalog', 'Include the available styles in JSON output')
+  .option('--json', 'Write machine-readable JSON to stdout')
+  .action(documentStylesCommand);
+
+documentCommand
+  .command('set-styles <document> <version>')
+  .description('Save the ordered style associations for an existing document version')
+  .requiredOption('--config-id <nameOrId>', 'Open OCCS ConfigId name, short name, or internal ID')
+  .requiredOption('--file <path>', 'JSON from document styles --json with its styles array edited')
+  .option('--dry-run', 'Validate and show the planned styles without writing')
+  .option('--json', 'Write machine-readable JSON to stdout')
+  .action(documentSetStylesCommand);
 
 documentCommand
   .command('create <shortName>')
