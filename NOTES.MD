@@ -1,5 +1,24 @@
 # Notes
 
+## 1.6.0 - 2026-12-21
+
+Changes since the published v1.5.2 release (`8ef20ce`).
+
+- Use `document styles` and `document set-styles` to view and edit the ordered
+  style associations on a document version. Add, replace, remove, or reorder
+  styles and edit their class names under an open Config. Document lookups use
+  a request limit accepted by Comms, fixing the HTTP 400 seen in the style editor.
+- Use `resource-styles list` and `resource-styles save` to manage layout and
+  content version styles. Content versions can reference a layout or document
+  style class by name while retaining their direct style associations and
+  content data. Style commands support dry runs and check for stale edits.
+- Use `resource-styles catalog` to refresh available styles. Content style
+  tools can suggest class names from the parent layout and from the document
+  version active on the selected date. Saves validate new styles individually.
+- Use `list-configs --include-closed` to list closed configurations as well as
+  open ones. Use `preflight --include-closed --config-id ID` to inspect an
+  exact Config ID even after it is closed.
+
 ## 1.5.2 - 2026-12-17
 
 - Keep Cond chip navigation inside the model inspector's content preview.
