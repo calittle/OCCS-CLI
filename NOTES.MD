@@ -1,5 +1,14 @@
 # Notes
 
+## 1.6.1 - 2026-12-22
+
+Changes since the published v1.6.0 release (`0a75b43`).
+
+- Use `convertxml --append-bill-id` to name outputs such as
+  `abc-002051606115.json` when converting single-record XML or selecting one
+  bill with `--extract`. Leading zeros are preserved, and the option uses the
+  same filename pattern as multi-record conversion.
+
 ## 1.6.0 - 2026-12-21
 
 Changes since the published v1.5.2 release (`8ef20ce`).
