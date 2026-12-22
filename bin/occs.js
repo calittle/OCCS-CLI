@@ -375,6 +375,7 @@ program
   .option('--timeout <ms>', `Request timeout in milliseconds for XML-converter calls (default ${DEFAULT_REQUEST_TIMEOUT_MS})`)
   .option('-d, --debug [nameAndValue...]', 'Inject debug key/value into converted JSON. Defaults: name=DEBUGCOMMS value=1')
   .option('-o, --output <path>', 'Output JSON file path, or output directory when input is a folder')
+  .option('--append-bill-id', 'Append the bill ID to the JSON filename even when converting one record')
   .option('-v, --verbose', 'Verbose logging')
   .action(convertXmlCommand);
 

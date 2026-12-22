@@ -505,6 +505,7 @@ Optional parameters:
 * `--timeout <ms>`: Request timeout override for XML-converter calls. Default is `360000` (360 seconds).
 * `-d, --debug [name] [value]`: Inject a debug key/value into converted JSON. Defaults to `DEBUGCOMMS=1` when `-d` is provided without values.
 * `-o, --output <path>`: Output JSON file path for a single input file, or output directory for folder input. Folder input mirrors the input folder structure.
+* `--append-bill-id`: Add `-<billId>` before the JSON extension even when converting a single record, including a record selected with `--extract`.
 * `--env-file <path>`: Optional env file path for credential defaults.
 * `--extract <expr>`: For batch XML input, extract a single record by expression from each XML file (supports `field=value` or `field==value`), e.g. `billId=002051606115`.
 * `--xsd <path>`: Use a local XSD for conversion instead of `XmlToJsonConverter`. Relative `xs:include` and `xs:import` references are resolved from the containing XSD. Elements declared with `maxOccurs` greater than one (or `unbounded`) are emitted as JSON arrays. XSD numeric and boolean types become JSON primitives; schema strings retain identifiers and leading zeroes. Empty optional XML elements are omitted, matching the Oracle converter.

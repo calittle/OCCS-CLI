@@ -124,3 +124,31 @@ for (const recordTag of ['CM-StatementPrintRecord', 'C1-BillPrintRecord', 'state
     });
   });
 }
+
+test('convertxml appends bill IDs to single, selected, and batch output filenames', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'occs-bill-filenames-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const schemaPath = path.join(directory, 'bill.xsd');
+  const xmlPath = path.join(directory, 'abc.xml');
+  fs.writeFileSync(schemaPath, '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="billPrint"><xs:complexType><xs:sequence><xs:element name="billId" type="xs:string"/></xs:sequence></xs:complexType></xs:element></xs:schema>');
+  const record = (billId) => `<billPrint><billId>${billId}</billId></billPrint>`;
+  const run = (scenario, xml, billIds, extra = []) => {
+    const output = path.join(directory, scenario);
+    const folderInput = scenario === 'folder';
+    fs.writeFileSync(xmlPath, xml);
+    const result = execFileSync(process.execPath, [
+      'bin/occs.js', 'convertxml', '-i', folderInput ? directory : xmlPath,
+      '-o', folderInput ? output : path.join(output, 'abc.json'),
+      '--xsd', schemaPath, '--append-bill-id', ...extra,
+    ], { cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8' });
+    const filenames = billIds.map((id) => `abc-${id}.json`);
+    assert.deepEqual(fs.readdirSync(output).sort(), filenames);
+    for (const filename of filenames) assert.ok(result.includes(path.join(output, filename)));
+  };
+
+  const batch = `<root>${record('001')}${record('002')}</root>`;
+  run('single', record('001'), ['001']);
+  run('selected', batch, ['002'], ['--extract', 'billId=002']);
+  run('all', batch, ['001', '002']);
+  run('folder', record('001'), ['001']);
+});
